@@ -138,10 +138,6 @@ const Toolbar = ({
 }: Props) => {
   const theme = useInternalTheme(themeOverrides);
   const insets = useSafeAreaInsets();
-  const toolbarColorContextValue = React.useMemo(
-    () => ({ theme, colorScheme }),
-    [theme, colorScheme]
-  );
 
   const isDocked = variant === 'docked';
   const isVertical = !isDocked && orientation === 'vertical';
@@ -221,7 +217,7 @@ const Toolbar = ({
           contentContainerStyle,
         ]}
       >
-        <ToolbarColorContext.Provider value={toolbarColorContextValue}>
+        <ToolbarColorContext.Provider value={colorScheme}>
           {children}
         </ToolbarColorContext.Provider>
       </View>

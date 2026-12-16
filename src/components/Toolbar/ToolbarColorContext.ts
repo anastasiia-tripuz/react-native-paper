@@ -37,14 +37,12 @@ export const resolveLabelColor = ({
   colorScheme: ColorScheme;
 }): ColorValue => theme.colors[resolveColors(colorScheme).label];
 
-export type ToolbarColorContextValue = {
-  theme: InternalTheme;
-  colorScheme: ColorScheme;
-};
-
 /**
- * Lets a mode-less `IconButton`/`Button` pick up the enclosing `Toolbar`'s
+ * Lets an `IconButton`/`Button` pick up the enclosing `Toolbar`'s
  * `colorScheme` (e.g. `vibrant`) without it being passed down explicitly.
+ * Only the scheme is shared: each button resolves its colors with its own
+ * `theme`, so a `theme` prop on the button still applies.
  */
-export const ToolbarColorContext =
-  React.createContext<ToolbarColorContextValue | null>(null);
+export const ToolbarColorContext = React.createContext<ColorScheme | null>(
+  null
+);

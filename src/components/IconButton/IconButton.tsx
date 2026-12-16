@@ -195,7 +195,7 @@ const IconButton = ({
   // keep their own spec-defined coloring. A selected one becomes `tonal` with
   // the toolbar's selected colors, so it keeps the disabled container
   // treatment.
-  const toolbarColors = React.useContext(ToolbarColorContext);
+  const toolbarColorScheme = React.useContext(ToolbarColorContext);
   const hasOwnColoring =
     mode !== 'standard' ||
     customIconColor != null ||
@@ -205,13 +205,13 @@ const IconButton = ({
   let resolvedIconColor = customIconColor;
   let resolvedContainerColor = customContainerColor;
 
-  if (toolbarColors && !hasOwnColoring) {
+  if (toolbarColorScheme && !hasOwnColoring) {
     const {
       iconColor: toolbarIconColor,
       containerColor: toolbarContainerColor,
     } = resolveToolbarIconColors({
-      theme: toolbarColors.theme,
-      colorScheme: toolbarColors.colorScheme,
+      theme,
+      colorScheme: toolbarColorScheme,
       selected: selected === true,
     });
     resolvedIconColor = toolbarIconColor;

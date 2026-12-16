@@ -236,6 +236,38 @@ it('recolors a Button nested inside a View, not just direct children', async () 
   });
 });
 
+it("resolves an IconButton child's toolbar colors with its own theme", async () => {
+  await render(
+    <Toolbar>
+      <IconButton
+        icon="share"
+        theme={{ colors: { onSurfaceVariant: 'red' } }}
+        onPress={() => {}}
+      />
+    </Toolbar>
+  );
+
+  expect(
+    screen.getByText('share', { includeHiddenElements: true })
+  ).toHaveStyle({ color: 'red' });
+});
+
+it("resolves a Button child's toolbar label color with its own theme", async () => {
+  await render(
+    <Toolbar colorScheme="vibrant">
+      <Button
+        mode="text"
+        theme={{ colors: { onPrimaryContainer: 'blue' } }}
+        onPress={() => {}}
+      >
+        Done
+      </Button>
+    </Toolbar>
+  );
+
+  expect(screen.getByText('Done')).toHaveStyle({ color: 'blue' });
+});
+
 it('gives a selected IconButton child the selected container color', async () => {
   const tree = (
     await render(

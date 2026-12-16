@@ -373,15 +373,12 @@ const Button = ({
   // A `mode="text"` `Button` inside a `Toolbar` picks up its ambient label
   // color, unless it has an explicit color prop. Other modes keep their own
   // spec-defined coloring.
-  const toolbarColors = React.useContext(ToolbarColorContext);
+  const toolbarColorScheme = React.useContext(ToolbarColorContext);
   const hasOwnColoring =
     mode !== 'text' || customLabelColor != null || customButtonColor != null;
   const resolvedCustomLabelColor =
-    toolbarColors && !hasOwnColoring
-      ? resolveToolbarLabelColor({
-          theme: toolbarColors.theme,
-          colorScheme: toolbarColors.colorScheme,
-        })
+    toolbarColorScheme && !hasOwnColoring
+      ? resolveToolbarLabelColor({ theme, colorScheme: toolbarColorScheme })
       : customLabelColor;
 
   const {
