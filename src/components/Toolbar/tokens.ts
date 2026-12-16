@@ -33,8 +33,8 @@ const elevation = {
   floating: 3,
 } as const satisfies Record<string, Elevation>;
 
-// Color roles for the toolbar's `container` and its mode-less `IconButton`/`Button`
-// children. With `mode` IconButton/Button colors itself instead (see `ToolbarColorContext`).
+// Color roles for the toolbar's `container` and its `IconButton` (`mode="standard"`)
+// and `Button` (`mode="text"`) children. Other modes keep their own colors.
 // `selected*` only applies to `IconButton`, unselected ones skip `buttonContainer`.
 const standardColors = {
   container: 'surfaceContainer',

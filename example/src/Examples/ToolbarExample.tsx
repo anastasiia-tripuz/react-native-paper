@@ -135,7 +135,6 @@ const ToolbarExample = () => {
           onChange={setColorScheme}
         />
         <Divider
-          bold
           style={[styles.divider, { backgroundColor: theme.colors.outline }]}
         />
       </View>

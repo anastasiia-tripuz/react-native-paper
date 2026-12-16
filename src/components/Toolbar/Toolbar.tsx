@@ -32,9 +32,9 @@ export type Props = Omit<ViewProps, 'style'> & {
    */
   orientation?: Orientation;
   /**
-   * Role-color preset. Sets default colors on descendant, mode-less
-   * `IconButton`/`Button`s, unless they already set their own. Defaults to
-   * `standard`.
+   * Role-color preset. Sets default colors on descendant `IconButton`s with
+   * `mode="standard"` and `Button`s with `mode="text"`, unless they set
+   * their own colors. Defaults to `standard`.
    */
   colorScheme?: ColorScheme;
   /**
@@ -76,7 +76,7 @@ export type Props = Omit<ViewProps, 'style'> & {
    * `docked`, it lands on the outer positioning wrapper `View`, not the
    * pill inside it.
    */
-  ref?: React.RefObject<View>;
+  ref?: React.Ref<React.ComponentRef<typeof View>>;
 };
 
 /**

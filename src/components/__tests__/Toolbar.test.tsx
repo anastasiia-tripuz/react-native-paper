@@ -223,7 +223,9 @@ it('recolors a Button nested inside a View, not just direct children', async () 
   await render(
     <Toolbar colorScheme="vibrant">
       <View>
-        <Button onPress={() => {}}>Done</Button>
+        <Button mode="text" onPress={() => {}}>
+          Done
+        </Button>
       </View>
     </Toolbar>
   );
@@ -277,14 +279,18 @@ it("leaves a selected IconButton child's explicit containerColor untouched", asy
   expect(tree).toMatchSnapshot();
 });
 
-it("defaults a mode-less Button child's textColor to the toolbar's content color", async () => {
+it('defaults a mode="text" Button child\'s textColor to the toolbar\'s content color', async () => {
   await render(
     <>
       <Toolbar>
-        <Button onPress={() => {}}>Standard</Button>
+        <Button mode="text" onPress={() => {}}>
+          Standard
+        </Button>
       </Toolbar>
       <Toolbar colorScheme="vibrant">
-        <Button onPress={() => {}}>Vibrant</Button>
+        <Button mode="text" onPress={() => {}}>
+          Vibrant
+        </Button>
       </Toolbar>
     </>
   );
@@ -294,21 +300,6 @@ it("defaults a mode-less Button child's textColor to the toolbar's content color
     color: theme.colors.onSurfaceVariant,
   });
   expect(screen.getByText('Vibrant')).toHaveStyle({
-    color: theme.colors.onPrimaryContainer,
-  });
-});
-
-it('recolors a Button child with an explicit mode="text", same as no mode', async () => {
-  await render(
-    <Toolbar colorScheme="vibrant">
-      <Button mode="text" onPress={() => {}}>
-        Done
-      </Button>
-    </Toolbar>
-  );
-
-  const theme = LightTheme;
-  expect(screen.getByText('Done')).toHaveStyle({
     color: theme.colors.onPrimaryContainer,
   });
 });
@@ -329,10 +320,10 @@ it('leaves a Button child with a more opinionated mode uncolored', async () => {
 it("leaves a Button child's explicit textColor/buttonColor untouched", async () => {
   const view = await render(
     <Toolbar colorScheme="vibrant">
-      <Button textColor="red" onPress={() => {}}>
+      <Button mode="text" textColor="red" onPress={() => {}}>
         Explicit text
       </Button>
-      <Button buttonColor="blue" onPress={() => {}}>
+      <Button mode="text" buttonColor="blue" onPress={() => {}}>
         Explicit button
       </Button>
     </Toolbar>
