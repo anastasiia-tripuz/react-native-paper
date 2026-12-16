@@ -5,6 +5,7 @@ import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { render, screen } from '../../test-utils';
 import { DarkTheme, LightTheme } from '../../theme/schemes';
+import type { ColorRole } from '../../theme/types';
 import Button from '../Button/Button';
 import IconButton from '../IconButton/IconButton';
 import type { ColorScheme } from '../Toolbar/tokens';
@@ -21,6 +22,23 @@ type Field =
   | 'icon'
   | 'selectedIcon'
   | 'selectedContainer';
+
+const theme = LightTheme;
+
+const iconOf = (icon: string) =>
+  screen.getByText(icon, { includeHiddenElements: true });
+
+// The touchable carries the `testID`; the clip view around it paints the
+// container, as in the IconButton tests.
+const containerOf = (testID: string) => {
+  const { parent } = screen.getByTestId(testID);
+
+  if (!parent) {
+    throw new Error('Expected the touchable to be wrapped in the clip view.');
+  }
+
+  return parent;
+};
 
 const ToolbarChildren = () => (
   <>
@@ -203,65 +221,88 @@ it('keeps a docked toolbar horizontal when JavaScript code passes an orientation
   Platform.OS = originalPlatform;
 });
 
-it('renders floating Toolbar with vibrant colorScheme', async () => {
-  const tree = (
-    await render(
-      <Toolbar colorScheme="vibrant">
-        <ToolbarChildren />
-      </Toolbar>
-    )
-  ).toJSON();
-  expect(tree).toMatchSnapshot();
+it('gives a floating vibrant toolbar and its IconButtons the vibrant colors', async () => {
+  await render(
+    <Toolbar testID="toolbar" colorScheme="vibrant">
+      <ToolbarChildren />
+    </Toolbar>
+  );
+
+  expect(screen.getByTestId('toolbar')).toHaveStyle({
+    backgroundColor: theme.colors.primaryContainer,
+  });
+  expect(iconOf('format-bold')).toHaveStyle({
+    color: theme.colors.onPrimaryContainer,
+  });
+  expect(iconOf('format-italic')).toHaveStyle({
+    color: theme.colors.onPrimaryContainer,
+  });
 });
 
-it('renders docked Toolbar with vibrant colorScheme', async () => {
-  const tree = (
-    await render(
-      <>
-        <Toolbar variant="docked" colorScheme="vibrant">
-          <ToolbarChildren />
-        </Toolbar>
-        <Toolbar variant="docked">
-          <ToolbarChildren />
-        </Toolbar>
-      </>
-    )
-  ).toJSON();
-  expect(tree).toMatchSnapshot();
+it('gives docked toolbars the container color of their colorScheme', async () => {
+  await render(
+    <>
+      <Toolbar testID="vibrant" variant="docked" colorScheme="vibrant">
+        <ToolbarChildren />
+      </Toolbar>
+      <Toolbar testID="standard" variant="docked">
+        <ToolbarChildren />
+      </Toolbar>
+    </>
+  );
+
+  expect(screen.getByTestId('vibrant').children[0]).toHaveStyle({
+    backgroundColor: theme.colors.primaryContainer,
+  });
+  expect(screen.getByTestId('standard').children[0]).toHaveStyle({
+    backgroundColor: theme.colors.surfaceContainer,
+  });
 });
 
 it('keeps an explicit iconColor instead of the vibrant default', async () => {
-  const tree = (
-    await render(
-      <Toolbar colorScheme="vibrant">
-        <IconButton icon="format-bold" iconColor="red" onPress={() => {}} />
-        <IconButton icon="format-italic" onPress={() => {}} />
-      </Toolbar>
-    )
-  ).toJSON();
-  expect(tree).toMatchSnapshot();
+  await render(
+    <Toolbar colorScheme="vibrant">
+      <IconButton icon="format-bold" iconColor="red" onPress={() => {}} />
+      <IconButton icon="format-italic" onPress={() => {}} />
+    </Toolbar>
+  );
+
+  expect(iconOf('format-bold')).toHaveStyle({ color: 'red' });
+  expect(iconOf('format-italic')).toHaveStyle({
+    color: theme.colors.onPrimaryContainer,
+  });
 });
 
-it("defaults a mode-less IconButton child's iconColor to the toolbar's content color", async () => {
-  const tree = (
-    await render(
-      <Toolbar>
-        <IconButton icon="format-bold" onPress={() => {}} />
-      </Toolbar>
-    )
-  ).toJSON();
-  expect(tree).toMatchSnapshot();
+it("defaults a standard IconButton child's iconColor to the toolbar's content color", async () => {
+  await render(
+    <Toolbar>
+      <IconButton icon="format-bold" onPress={() => {}} />
+    </Toolbar>
+  );
+
+  expect(iconOf('format-bold')).toHaveStyle({
+    color: theme.colors.onSurfaceVariant,
+  });
 });
 
-it('leaves an IconButton child with an explicit mode uncolored', async () => {
-  const tree = (
-    await render(
-      <Toolbar colorScheme="vibrant">
-        <IconButton icon="format-bold" mode="outlined" onPress={() => {}} />
-      </Toolbar>
-    )
-  ).toJSON();
-  expect(tree).toMatchSnapshot();
+it('leaves an IconButton child with a non-standard mode uncolored', async () => {
+  await render(
+    <Toolbar colorScheme="vibrant">
+      <IconButton
+        icon="format-bold"
+        mode="filled"
+        testID="filled"
+        onPress={() => {}}
+      />
+    </Toolbar>
+  );
+
+  expect(iconOf('format-bold')).toHaveStyle({
+    color: theme.colors.onPrimary,
+  });
+  expect(containerOf('filled')).toHaveStyle({
+    backgroundColor: theme.colors.primary,
+  });
 });
 
 it('recolors IconButtons through a Fragment held in a variable, not just direct children', async () => {
@@ -271,10 +312,14 @@ it('recolors IconButtons through a Fragment held in a variable, not just direct 
       <IconButton icon="format-italic" onPress={() => {}} />
     </>
   );
-  const tree = (
-    await render(<Toolbar colorScheme="vibrant">{fragmentChildren}</Toolbar>)
-  ).toJSON();
-  expect(tree).toMatchSnapshot();
+  await render(<Toolbar colorScheme="vibrant">{fragmentChildren}</Toolbar>);
+
+  expect(iconOf('format-bold')).toHaveStyle({
+    color: theme.colors.onPrimaryContainer,
+  });
+  expect(iconOf('format-italic')).toHaveStyle({
+    color: theme.colors.onPrimaryContainer,
+  });
 });
 
 it('recolors an IconButton nested inside a View, not just direct children', async () => {
@@ -286,7 +331,6 @@ it('recolors an IconButton nested inside a View, not just direct children', asyn
     </Toolbar>
   );
 
-  const theme = LightTheme;
   expect(
     screen.getByText('magnify', { includeHiddenElements: true })
   ).toHaveStyle({
@@ -305,7 +349,6 @@ it('recolors a Button nested inside a View, not just direct children', async () 
     </Toolbar>
   );
 
-  const theme = LightTheme;
   expect(screen.getByText('Done')).toHaveStyle({
     color: theme.colors.onPrimaryContainer,
   });
@@ -343,47 +386,67 @@ it("resolves a Button child's toolbar label color with its own theme", async () 
   expect(screen.getByText('Done')).toHaveStyle({ color: 'blue' });
 });
 
-it('gives a selected IconButton child the selected container color', async () => {
-  const tree = (
-    await render(
-      <>
-        <Toolbar>
-          <IconButton selected icon="format-bold" onPress={() => {}} />
-        </Toolbar>
-        <Toolbar colorScheme="vibrant">
-          <IconButton selected icon="format-bold" onPress={() => {}} />
-        </Toolbar>
-      </>
-    )
-  ).toJSON();
-  expect(tree).toMatchSnapshot();
-});
+const selectedCases: Array<[ColorScheme, ColorRole, ColorRole]> = [
+  ['standard', 'secondaryContainer', 'onSecondaryContainer'],
+  ['vibrant', 'surfaceContainer', 'onSurface'],
+];
 
-it('gives a disabled, selected IconButton child the disabled treatment instead of its selected color', async () => {
-  const tree = (
+it.each(selectedCases)(
+  'gives a selected IconButton child in a %s toolbar the selected colors',
+  async (colorScheme, container, icon) => {
     await render(
-      <Toolbar>
-        <IconButton selected disabled icon="format-bold" onPress={() => {}} />
-      </Toolbar>
-    )
-  ).toJSON();
-  expect(tree).toMatchSnapshot();
-});
-
-it("leaves a selected IconButton child's explicit containerColor untouched", async () => {
-  const tree = (
-    await render(
-      <Toolbar colorScheme="vibrant">
+      <Toolbar colorScheme={colorScheme}>
         <IconButton
           selected
           icon="format-bold"
-          containerColor="red"
+          testID="selected"
           onPress={() => {}}
         />
       </Toolbar>
-    )
-  ).toJSON();
-  expect(tree).toMatchSnapshot();
+    );
+
+    expect(containerOf('selected')).toHaveStyle({
+      backgroundColor: theme.colors[container],
+    });
+    expect(iconOf('format-bold')).toHaveStyle({ color: theme.colors[icon] });
+  }
+);
+
+it('gives a disabled, selected IconButton child the disabled treatment instead of its selected color', async () => {
+  await render(
+    <Toolbar>
+      <IconButton
+        selected
+        disabled
+        icon="format-bold"
+        testID="disabled"
+        onPress={() => {}}
+      />
+    </Toolbar>
+  );
+
+  expect(iconOf('format-bold')).toHaveStyle({
+    color: theme.colors.onSurface,
+  });
+  expect(containerOf('disabled')).not.toHaveStyle({
+    backgroundColor: theme.colors.secondaryContainer,
+  });
+});
+
+it("leaves a selected IconButton child's explicit containerColor untouched", async () => {
+  await render(
+    <Toolbar colorScheme="vibrant">
+      <IconButton
+        selected
+        icon="format-bold"
+        containerColor="red"
+        testID="selected"
+        onPress={() => {}}
+      />
+    </Toolbar>
+  );
+
+  expect(containerOf('selected')).toHaveStyle({ backgroundColor: 'red' });
 });
 
 it('defaults a mode="text" Button child\'s textColor to the toolbar\'s content color', async () => {
@@ -402,7 +465,6 @@ it('defaults a mode="text" Button child\'s textColor to the toolbar\'s content c
     </>
   );
 
-  const theme = LightTheme;
   expect(screen.getByText('Standard')).toHaveStyle({
     color: theme.colors.onSurfaceVariant,
   });
@@ -411,21 +473,22 @@ it('defaults a mode="text" Button child\'s textColor to the toolbar\'s content c
   });
 });
 
-it('leaves a Button child with a more opinionated mode uncolored', async () => {
-  const tree = (
-    await render(
-      <Toolbar colorScheme="vibrant">
-        <Button mode="outlined" onPress={() => {}}>
-          Done
-        </Button>
-      </Toolbar>
-    )
-  ).toJSON();
-  expect(tree).toMatchSnapshot();
+it('leaves a Button child with a mode other than text uncolored', async () => {
+  await render(
+    <Toolbar colorScheme="vibrant">
+      <Button mode="outlined" onPress={() => {}}>
+        Done
+      </Button>
+    </Toolbar>
+  );
+
+  expect(screen.getByText('Done')).toHaveStyle({
+    color: theme.colors.onSurfaceVariant,
+  });
 });
 
 it("leaves a Button child's explicit textColor/buttonColor untouched", async () => {
-  const view = await render(
+  await render(
     <Toolbar colorScheme="vibrant">
       <Button mode="text" textColor="red" onPress={() => {}}>
         Explicit text
@@ -436,10 +499,10 @@ it("leaves a Button child's explicit textColor/buttonColor untouched", async () 
     </Toolbar>
   );
 
-  expect(screen.getByText('Explicit text')).toHaveStyle({
-    color: 'red',
+  expect(screen.getByText('Explicit text')).toHaveStyle({ color: 'red' });
+  expect(screen.getByText('Explicit button')).toHaveStyle({
+    color: theme.colors.primary,
   });
-  expect(view.toJSON()).toMatchSnapshot();
 });
 
 // `theme.colors` values are `rgba(r, g, b, 1)` strings convert to hex to
@@ -459,7 +522,7 @@ describe('color resolution across light/dark themes', () => {
   const light = LightTheme;
   const dark = DarkTheme;
 
-  it.each([
+  const cases: Array<[ColorScheme, 'light' | 'dark', Field, string]> = [
     ['standard', 'light', 'container', '#F3EDF7'],
     ['standard', 'dark', 'container', '#211F26'],
     ['standard', 'light', 'icon', '#49454F'],
@@ -480,7 +543,9 @@ describe('color resolution across light/dark themes', () => {
     ['vibrant', 'dark', 'selectedContainer', '#211F26'],
     ['vibrant', 'light', 'selectedIcon', '#1D1B20'],
     ['vibrant', 'dark', 'selectedIcon', '#E6E0E9'],
-  ] as Array<[ColorScheme, 'light' | 'dark', Field, string]>)(
+  ];
+
+  it.each(cases)(
     'resolves %s %s %s to %s',
     (colorScheme, mode, field, expectedHex) => {
       const theme = mode === 'dark' ? dark : light;
