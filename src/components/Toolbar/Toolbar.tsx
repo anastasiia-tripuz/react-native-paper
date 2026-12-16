@@ -6,7 +6,7 @@ import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ToolbarTokens } from './tokens';
-import type { ColorScheme, Orientation, Variant } from './tokens';
+import type { ColorScheme, Orientation } from './tokens';
 import { ToolbarColorContext } from './ToolbarColorContext';
 import { getSpacing, resolveContainerColor, resolveElevation } from './utils';
 import { useInternalTheme } from '../../core/theming';
@@ -15,22 +15,29 @@ import { resolveCornerRadius } from '../../theme/utils/shape';
 import Surface from '../Surface';
 import type { SurfaceStyle } from '../Surface';
 
+type VariantProps =
+  | {
+      /**
+       * `floating` is a self-positioned pill (like a `FAB`); `docked` is a
+       * full-width bar anchored to the bottom edge, extending into safe-area
+       * insets automatically. Defaults to `floating`.
+       */
+      variant?: 'floating';
+      /**
+       * Layout axis of a `floating` toolbar. Defaults to `horizontal`.
+       */
+      orientation?: Orientation;
+    }
+  | {
+      variant: 'docked';
+      orientation?: never;
+    };
+
 export type Props = Omit<ViewProps, 'style'> & {
   /**
    * Content of the toolbar, typically a row of `IconButton`s.
    */
   children: React.ReactNode;
-  /**
-   * `floating` is a self-positioned pill (like a `FAB`); `docked` is a
-   * full-width bar anchored to the bottom edge, extending into safe-area
-   * insets automatically. Defaults to `floating`.
-   */
-  variant?: Variant;
-  /**
-   * Layout axis for `floating` (`docked` is always horizontal, per spec).
-   * Defaults to `horizontal`.
-   */
-  orientation?: Orientation;
   /**
    * Role-color preset. Sets default colors on descendant `IconButton`s with
    * `mode="standard"` and `Button`s with `mode="text"`, unless they set
@@ -77,7 +84,7 @@ export type Props = Omit<ViewProps, 'style'> & {
    * pill inside it.
    */
   ref?: React.Ref<React.ComponentRef<typeof View>>;
-};
+} & VariantProps;
 
 /**
  * A toolbar groups icon actions behind a shared surface.

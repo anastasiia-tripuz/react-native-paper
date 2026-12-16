@@ -183,6 +183,26 @@ it('sets aria-orientation from the orientation on web', async () => {
   Platform.OS = originalPlatform;
 });
 
+it('keeps a docked toolbar horizontal when JavaScript code passes an orientation', async () => {
+  const originalPlatform = Platform.OS;
+  Platform.OS = 'web';
+
+  await render(
+    // @ts-expect-error: the types reject `orientation` on a docked toolbar,
+    // so only JavaScript code can pass it
+    <Toolbar testID="docked" variant="docked" orientation="vertical">
+      <ToolbarChildren />
+    </Toolbar>
+  );
+
+  expect(screen.getByTestId('docked')).toHaveProp(
+    'aria-orientation',
+    'horizontal'
+  );
+
+  Platform.OS = originalPlatform;
+});
+
 it('renders floating Toolbar with vibrant colorScheme', async () => {
   const tree = (
     await render(

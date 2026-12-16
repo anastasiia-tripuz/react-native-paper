@@ -162,7 +162,7 @@ const ToolbarExample = () => {
           }
         >
           <Toolbar
-            variant={variant}
+            variant="floating"
             colorScheme={colorScheme}
             orientation={orientation}
           >
@@ -170,11 +170,7 @@ const ToolbarExample = () => {
           </Toolbar>
         </View>
       ) : (
-        <Toolbar
-          variant={variant}
-          colorScheme={colorScheme}
-          orientation={orientation}
-        >
+        <Toolbar variant="docked" colorScheme={colorScheme}>
           {toolbarChildren}
         </Toolbar>
       )}
