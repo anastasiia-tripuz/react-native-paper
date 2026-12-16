@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import type { ColorValue, StyleProp, ViewProps, ViewStyle } from 'react-native';
 
 import Animated from 'react-native-reanimated';
@@ -131,7 +131,6 @@ const Toolbar = ({
   style,
   contentContainerStyle,
   testID,
-  'aria-label': ariaLabel,
   theme: themeOverrides,
   ref,
   ...rest
@@ -183,9 +182,20 @@ const Toolbar = ({
       }
     : null;
 
+  // `role`, `ref`, `testID` and the rest of the props (`aria-label` included)
+  // all go on one node: the pill for `floating`, the outer wrapper for
+  // `docked`. React Native's types have no `aria-orientation`, but
+  // react-native-web forwards it to the DOM.
+  const orientationProps =
+    Platform.OS === 'web'
+      ? { 'aria-orientation': isVertical ? 'vertical' : 'horizontal' }
+      : null;
+
   const pill = (
     <Surface
-      {...(!isDocked ? rest : null)}
+      {...(isDocked ? null : rest)}
+      {...(isDocked ? null : orientationProps)}
+      role={isDocked ? undefined : 'toolbar'}
       ref={isDocked ? undefined : ref}
       elevation={elevation}
       backgroundColor={backgroundColor}
@@ -198,8 +208,6 @@ const Toolbar = ({
       testID={isDocked ? undefined : testID}
     >
       <View
-        role="toolbar"
-        aria-label={ariaLabel}
         style={[
           styles.content,
           isVertical ? styles.column : styles.row,
@@ -231,6 +239,8 @@ const Toolbar = ({
   return (
     <Animated.View
       {...rest}
+      {...orientationProps}
+      role="toolbar"
       ref={ref}
       pointerEvents="box-none"
       style={[styles.dockedContainer, style]}

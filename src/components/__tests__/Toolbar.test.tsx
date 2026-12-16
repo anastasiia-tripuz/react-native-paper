@@ -128,6 +128,61 @@ it("applies `style` to the docked variant's self-anchoring container", async () 
   expect(screen.getByTestId('docked')).toHaveStyle({ bottom: 10 });
 });
 
+it.each(['floating', 'docked'] as const)(
+  'puts the toolbar role and accessibility props on the %s node that gets testID',
+  async (variant) => {
+    await render(
+      <Toolbar
+        variant={variant}
+        testID="toolbar"
+        aria-label="Formatting"
+        aria-labelledby="format-heading"
+      >
+        <ToolbarChildren />
+      </Toolbar>
+    );
+
+    const toolbar = screen.getByTestId('toolbar');
+    expect(toolbar).toHaveProp('role', 'toolbar');
+    expect(toolbar).toHaveProp('aria-label', 'Formatting');
+    expect(toolbar).toHaveProp('aria-labelledby', 'format-heading');
+  }
+);
+
+it('sets aria-orientation from the orientation on web', async () => {
+  const originalPlatform = Platform.OS;
+  Platform.OS = 'web';
+
+  await render(
+    <>
+      <Toolbar testID="horizontal">
+        <ToolbarChildren />
+      </Toolbar>
+      <Toolbar testID="vertical" orientation="vertical">
+        <ToolbarChildren />
+      </Toolbar>
+      <Toolbar testID="docked" variant="docked">
+        <ToolbarChildren />
+      </Toolbar>
+    </>
+  );
+
+  expect(screen.getByTestId('horizontal')).toHaveProp(
+    'aria-orientation',
+    'horizontal'
+  );
+  expect(screen.getByTestId('vertical')).toHaveProp(
+    'aria-orientation',
+    'vertical'
+  );
+  expect(screen.getByTestId('docked')).toHaveProp(
+    'aria-orientation',
+    'horizontal'
+  );
+
+  Platform.OS = originalPlatform;
+});
+
 it('renders floating Toolbar with vibrant colorScheme', async () => {
   const tree = (
     await render(
